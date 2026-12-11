@@ -56,6 +56,13 @@ return view.extend({
 
 		o = s.option(form.Flag, 'drop_invalid', _('Drop invalid packets'));
 
+		if (fw4) {
+			o = s.option(form.Flag, 'fullcone', _('Full Cone NAT（IPv4 全锥形 NAT）'),
+				_('适用于启用 IPv4 地址伪装的区域。可能改善游戏联机兼容性，但会放宽 UDP 映射的入站限制；不能保证上游 NAT 或所有游戏的 NAT1。'));
+			o.default = '0';
+			o.rmempty = false;
+		}
+
 		let p = [
 			s.option(form.ListValue, 'input', _('Input', 'firewall input')),
 			s.option(form.ListValue, 'output', _('Output', 'firewall output')),
