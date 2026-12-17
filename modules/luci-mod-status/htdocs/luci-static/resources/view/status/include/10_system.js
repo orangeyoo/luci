@@ -34,7 +34,8 @@ return baseclass.extend({
 			L.resolveDefault(callSystemInfo(), {}),
 			L.resolveDefault(callLuciVersion(), { revision: _('unknown version'), branch: 'LuCI' }),
 			L.resolveDefault(callGetUnixtime(), 0),
-			uci.load('system')
+			uci.load('system'),
+			L.resolveDefault(fs.trimmed('/sys/kernel/debug/ppe/summary'), '')
 		]);
 	},
 
@@ -42,7 +43,8 @@ return baseclass.extend({
 		var boardinfo   = data[0],
 		    systeminfo  = data[1],
 		    luciversion = data[2],
-		    unixtime    = data[3];
+		    unixtime    = data[3],
+		    ppesummary  = data[5] || '';
 
 		luciversion = luciversion.branch + ' ' + luciversion.revision;
 
@@ -77,6 +79,22 @@ return baseclass.extend({
 				systeminfo.load[2] / 65535.0
 			) : null
 		];
+
+		if (ppesummary) {
+			var ppeMap = {};
+			ppesummary.split(/?
+/).forEach(function(line) {
+				var m = line.match(/^([a-z0-9_]+):\s*(\d+)/);
+				if (m) ppeMap[m[1]] = parseInt(m[2], 10);
+			});
+			if (ppeMap.foe_total > 0) {
+				var ppeState = (ppeMap.ppe_enabled > 0)
+					? (ppeMap.npu_attached ? _('已启用（NPU 已挂载）') : _('已启用'))
+					: _('未启用');
+				fields.push(_('硬件转发 (PPE)'),
+					'%s · 硬件流表 %d / %d'.format(ppeState, ppeMap.foe_bind || 0, ppeMap.foe_total));
+			}
+		}
 
 		var table = E('table', { 'class': 'table' });
 

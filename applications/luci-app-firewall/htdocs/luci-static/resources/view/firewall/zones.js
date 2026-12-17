@@ -61,6 +61,11 @@ return view.extend({
 				_('适用于启用 IPv4 地址伪装的区域。可能改善游戏联机兼容性，但会放宽 UDP 映射的入站限制；不能保证上游 NAT 或所有游戏的 NAT1。'));
 			o.default = '0';
 			o.rmempty = false;
+
+			o = s.option(form.Flag, 'fullcone6', _('Full Cone NAT6（IPv6 全锥形 NAT）'),
+				_('适用于启用 IPv6 地址伪装（NAT66）的区域，配合 WAN 区域「IPv6 地址伪装（NAT66）」使用。'));
+			o.default = '0';
+			o.rmempty = false;
 		}
 
 		let p = [
@@ -247,7 +252,7 @@ return view.extend({
 		o.multiple = true;
 
 		if (fw4) {
-			o = s.taboption('advanced', form.Flag, 'masq6', _('IPv6 Masquerading'),
+			o = s.taboption('general', form.Flag, 'masq6', _('IPv6 地址伪装（NAT66）'),
 				_('Enable network address and port translation IPv6 (NAT6 or NAPT6) for outbound traffic on this zone.'));
 			o.modalonly = true;
 			o.tooltip = function(section_id) {
