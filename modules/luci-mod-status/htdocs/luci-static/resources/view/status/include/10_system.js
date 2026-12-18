@@ -82,8 +82,7 @@ return baseclass.extend({
 
 		if (ppesummary) {
 			var ppeMap = {};
-			ppesummary.split(/?
-/).forEach(function(line) {
+			ppesummary.split(/\r?\n/).forEach(function(line) {
 				var m = line.match(/^([a-z0-9_]+):\s*(\d+)/);
 				if (m) ppeMap[m[1]] = parseInt(m[2], 10);
 			});
